@@ -116,7 +116,7 @@ public class App {
                 comprarPlantas();
                 break;
             case 2:
-                
+                comprarProductos();
                 break;
             case 3:
                 
@@ -158,6 +158,30 @@ public class App {
                     dinero = dinero - PRECIO_PLANTAS[planta];
                     parcelas[parcelaElegida] = planta;
                 }
+            }
+        }
+    }
+
+    private static void comprarProductos() {
+        System.out.println("        --PRODUCTOS A COMPRAR--");
+        for (int i = 0; i < NOMBRES_PRODUCTOS.length; i++) {
+            System.out.println((i + 1) + ". " + NOMBRES_PRODUCTOS[i] + " - " + PRECIO_PRODUCTOS[i]
+                    + " dinero (da +" + EFECTO_PRODUCTOS[i] + " de producción por turno)");
+        }
+        System.out.println("0. Cancelar");
+        System.out.println("Dinero disponible: " + dinero);
+        int accionProducto = LectorConsola.pedirEntero(teclado, "¿Qué producto quieres comprar?: ", 0, NOMBRES_PRODUCTOS.length);
+
+        if (accionProducto == 0) {
+            System.out.println("Compra cancelada.");
+        } else {
+            int producto = accionProducto - 1;
+            if (dinero < PRECIO_PRODUCTOS[producto]) {
+                System.out.println("No tienes dinero suficiente para " + NOMBRES_PRODUCTOS[producto] + ".");
+            } else {
+                dinero = dinero - PRECIO_PRODUCTOS[producto];
+                productosGuardados[producto]++; // suma una unidad al inventario
+                System.out.println("Has comprado " + NOMBRES_PRODUCTOS[producto] + ".");
             }
         }
     }

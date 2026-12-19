@@ -1,4 +1,5 @@
 import java.util.Scanner;
+import util.LectorConsola;
 
 public class App {
     
@@ -29,7 +30,7 @@ public class App {
         private static int[] productosGuardados = new int[NOMBRES_PRODUCTOS.length];
         private static int[] bonusParcelas = new int[5];
 
-    public static void menuPrincipal() {
+    public static void mostrarMenu1() {
         System.out.println();
         System.out.println("------EL DINERO CRECE DE LOS ÁRBOLES------");
         System.out.println("       1. Empezar una partida");
@@ -69,7 +70,66 @@ public class App {
         System.out.println();
     }
 
+    private static void iniciarPartida() {
+        dinero = 200;
+        turno = 1;
+        renta = 100;
+        turnosHastaRenta = turnosPorRenta;
+        finalPartida = false;
+
+        for (int i = 0; i < parcelas.length; i++) {
+            parcelas[i] = -1;           // parcelas vacías
+            bonusParcelas[i] = 0;       // sin bonus
+        }
+        for (int i = 0; i < productosGuardados.length; i++) {
+            productosGuardados[i] = 0;  // inventario vacío
+        }
+    }
+
+    private static void jugarPartida() {
+        iniciarPartida();
+
+        while (!finalPartida) {
+            mostrarMenu1();
+            int accion = LectorConsola.pedirEntero(teclado, ": ", 1, 5);
+            ejecutarOpcion(accion);
+        }
+    }
+
+    private static void ejecutarOpcion(int accion) {
+        switch (accion) {
+            case 1:
+                comprarPlantas();
+                break;
+            case 2:
+                comprarProductos();
+                break;
+            case 3:
+                gestionarProductos();
+                break;
+            case 4:
+                pasarTurno();
+                break;
+            case 5:
+                finalPartida = true;
+                break;
+            default:
+                System.out.println("Acción no válida.");
+        }
+    }
     
+
+    public static void main(String[] args) {
+        mostrarMenu1();
+        int opcion = LectorConsola.pedirEntero(teclado, "", 1, 2);
+
+        if (opcion == 1) {
+            jugarPartida();
+        } else {
+            System.out.println("¡Hasta pronto!");
+        }
+    }
+
 
 
 }

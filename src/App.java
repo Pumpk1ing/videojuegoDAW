@@ -90,10 +90,24 @@ public class App {
         iniciarPartida();
 
         while (!finalPartida) {
-            mostrarMenu1();
+            mostrarMenu2();
             int accion = LectorConsola.pedirEntero(teclado, ": ", 1, 5);
             ejecutarOpcion(accion);
         }
+    }
+
+     private static void mostrarMenu2() {
+        System.out.println();
+        System.out.println("Turno " + turno + " | Dinero: " + dinero + " | Renta a pagar: " + renta + " en " + turnosHastaRenta + " turnos");
+        System.out.println();
+
+        dibujarParcelas();
+
+        System.out.println("1. Comprar plantas");
+        System.out.println("2. Comprar productos");
+        System.out.println("3. Gestionar productos");
+        System.out.println("4. Pasar de turno");
+        System.out.println("5. Terminar partida");
     }
 
     private static void ejecutarOpcion(int accion) {
@@ -102,13 +116,13 @@ public class App {
                 comprarPlantas();
                 break;
             case 2:
-                comprarProductos();
+                
                 break;
             case 3:
-                gestionarProductos();
+                
                 break;
             case 4:
-                pasarTurno();
+                
                 break;
             case 5:
                 finalPartida = true;
@@ -116,6 +130,41 @@ public class App {
             default:
                 System.out.println("Acción no válida.");
         }
+    }
+
+    private static void comprarPlantas() {
+        System.out.println("        --PLANTAS A COMPRAR--");
+        for (int i = 0; i < NOMBRES_PLANTAS.length; i++) {
+            System.out.println((i + 1) + ". " + SIMBOLO_PLANTAS[i] + " " + NOMBRES_PLANTAS[i]
+                    + " - " + PRECIO_PLANTAS[i] + " dinero (produce " + PRODUCCION_PLANTAS[i] + " por turno)");
+        }
+        System.out.println("0. Cancelar");
+        System.out.println("Dinero disponible: " + dinero);
+        int accionPlanta = LectorConsola.pedirEntero(teclado, "¿Qué planta quieres comprar?: ", 0, NOMBRES_PLANTAS.length);
+
+        if (accionPlanta == 0) {
+            System.out.println("Compra cancelada.");
+        } else {
+            int planta = accionPlanta - 1; // los arrays empiezan en 0
+            if (dinero < PRECIO_PLANTAS[planta]) {
+                System.out.println("No tienes dinero suficiente para " + NOMBRES_PLANTAS[planta] + ".");
+            } else {
+                int parcelaElegida = elegirParcela("¿En qué parcela");
+                if (parcelaElegida == -1) {
+                    System.out.println("Compra cancelada.");
+                } else if (parcelas[parcelaElegida] != -1) {
+                    System.out.println("Esa parcela ya está ocupada.");
+                } else {
+                    dinero = dinero - PRECIO_PLANTAS[planta];
+                    parcelas[parcelaElegida] = planta;
+                }
+            }
+        }
+    }
+
+     private static int elegirParcela(String parcela) {
+        String mensaje = parcela + " (1-" + parcelas.length + ", 0 para cancelar)? ";
+        return LectorConsola.pedirEntero(teclado, mensaje, 0, parcelas.length) - 1; // el usuario ve 1-5, el array usa 0-4
     }
     
 

@@ -186,6 +186,62 @@ public class App {
         }
     }
 
+    private static void gestionarProductos() {
+        System.out.println("        --INVENTARIO--");
+        for (int i = 0; i < NOMBRES_PRODUCTOS.length; i++) {
+            System.out.println((i + 1) + ". " + NOMBRES_PRODUCTOS[i]
+                    + " - tienes " + productosGuardados[i] + " (da +" + EFECTO_PRODUCTOS[i] + " de producción por turno)");
+        }
+        System.out.println("0. Cancelar");
+        int accionUso = LectorConsola.pedirEntero(teclado, "¿Qué producto quieres usar?: ", 0, NOMBRES_PRODUCTOS.length);
+
+        if (accionUso == 0) {
+            System.out.println("Uso cancelado.");
+        } else {
+            int producto = accionUso - 1;
+            if (productosGuardados[producto] <= 0) {
+                System.out.println("No tienes " + NOMBRES_PRODUCTOS[producto] + ".");
+            } else {
+                int parcelaElegida = elegirParcela("¿En qué parcela lo quieres usar");
+                if (parcelaElegida == -1) {
+                    System.out.println("Uso cancelado.");
+                } else if (parcelas[parcelaElegida] == -1) {
+                    System.out.println("Esa parcela está vacía, no hay planta a la que dárselo.");
+                } else {
+                    productosGuardados[producto]--;
+                    bonusParcelas[parcelaElegida] += EFECTO_PRODUCTOS[producto];
+                    System.out.println("Has usado " + NOMBRES_PRODUCTOS[producto] + " en "
+                            + NOMBRES_PLANTAS[parcelas[parcelaElegida]] + " (parcela " + (parcelaElegida + 1) + ").");
+                }
+            }
+        }
+    }
+
+    private static void pasarTurno() {
+        int ingresos = 0; // dinero que suben las plantas este turno
+        for (int i = 0; i < parcelas.length; i++) {
+            if (parcelas[i] != -1) {
+                ingresos += PRODUCCION_PLANTAS[parcelas[i]] + bonusParcelas[i];
+            }
+        }
+        dinero += ingresos;
+        System.out.println("Tus plantas han producido " + ingresos + " de dinero.");
+        turno++;
+        turnosHastaRenta--;
+
+        if (turnosHastaRenta == 0) {
+            if (dinero >= renta) {
+                dinero = dinero - renta;
+                System.out.println("Has pagado la renta de " + renta + ".");
+                turnosHastaRenta = turnosPorRenta;
+                renta += 50;
+            } else {
+                System.out.println("No puedes pagar la renta. Has perdido en el turno " + turno + ".");
+                finalPartida = true;
+            }
+        }
+    }
+
      private static int elegirParcela(String parcela) {
         String mensaje = parcela + " (1-" + parcelas.length + ", 0 para cancelar)? ";
         return LectorConsola.pedirEntero(teclado, mensaje, 0, parcelas.length) - 1; // el usuario ve 1-5, el array usa 0-4

@@ -11,3 +11,6 @@ out/
 # Archivos del sistema
 .DS_Store
 Thumbs.db
+
+# mi código anterior
+docs/V1,1.Java
